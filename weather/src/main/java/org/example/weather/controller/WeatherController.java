@@ -1,6 +1,7 @@
 package org.example.weather.controller;
 
-import org.example.weather.configuration.AppConfiguration;
+import org.springframework.cache.annotation.Cacheable;
+import org.example.weather.configuration.WeatherConfiguration;
 import org.example.weather.entity.Weather;
 import org.example.weather.model.Main;
 import org.example.weather.model.Root;
@@ -9,20 +10,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
-
 @RestController
 @RequestMapping("/weather")
 public class WeatherController {
     @Autowired
     private WeatherRepository repository;
     @Autowired
-    private AppConfiguration configuration;
+    private WeatherConfiguration configuration;
     @Value("${appid}")
     String appId;
     @Value("${url.weather}")
     String urlWeather;
     @GetMapping()
+    @Cacheable(value = "weatherCache", key = "#lat + '_' + #lon")
     public Main getWeather(@RequestParam String lat, @RequestParam String lon) {
         String request = String.format("%s?lat=%s&lon=%s&units=metric&appid=%s", urlWeather, lat, lon, appId);
         return  configuration.getRestTemplate().getForObject(request, Root.class).getMain();
