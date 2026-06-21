@@ -7,9 +7,8 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class GeoData {
-    private Integer id;
-    private double longitude;
-    private double latitude;
-    private String name;
+public class Wind{
+    public double speed;
+    public int deg;
+    public double gust;
 }
