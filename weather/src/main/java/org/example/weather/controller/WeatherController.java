@@ -1,5 +1,6 @@
 package org.example.weather.controller;
 
+import org.example.weather.service.WeatherService;
 import org.springframework.cache.annotation.Cacheable;
 import org.example.weather.configuration.WeatherConfiguration;
 import org.example.weather.entity.Weather;
@@ -14,22 +15,14 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/weather")
 public class WeatherController {
     @Autowired
-    private WeatherRepository repository;
-    @Autowired
-    private WeatherConfiguration configuration;
-    @Value("${appid}")
-    String appId;
-    @Value("${url.weather}")
-    String urlWeather;
+    private WeatherService service;
     @GetMapping()
-    @Cacheable(value = "weatherCache", key = "#lat + '_' + #lon")
     public Main getWeather(@RequestParam String lat, @RequestParam String lon) {
-        String request = String.format("%s?lat=%s&lon=%s&units=metric&appid=%s", urlWeather, lat, lon, appId);
-        return  configuration.getRestTemplate().getForObject(request, Root.class).getMain();
+        return service.getWeather(lat, lon);
     }
     @PostMapping()
     public Weather save(@RequestBody Weather weather) {
-        return repository.save(weather);
+        return service.save(weather);
     }
 
 }
