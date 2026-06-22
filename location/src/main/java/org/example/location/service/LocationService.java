@@ -16,6 +16,7 @@ import java.util.Optional;
 
 @Service
 public class LocationService {
+    @Autowired
     private GeoDataRepository repository;
     @Autowired
     private AppConfiguration configuration;
