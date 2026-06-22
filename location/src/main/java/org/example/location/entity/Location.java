@@ -12,7 +12,7 @@ import lombok.NonNull;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class GeoData {
+public class Location {
     @Id
     @GeneratedValue
     private Integer id;
