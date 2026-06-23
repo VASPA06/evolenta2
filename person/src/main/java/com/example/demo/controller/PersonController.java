@@ -17,8 +17,6 @@ import java.util.Optional;
 public class PersonController {
     @Autowired
     private PersonService service;
-    @Autowired
-    private AppConfiguration configuration;
     @GetMapping("/{id}")
     public Optional<Person> findById(@PathVariable int id) {
         return  service.findById(id);
