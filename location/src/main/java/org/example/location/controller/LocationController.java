@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/location")
@@ -29,14 +30,20 @@ public class LocationController {
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
+    @GetMapping(params = "name")
+    public ResponseEntity<Location> getLocationByName(@RequestParam(name = "name") String name) {
+        return service.getLocation(name)
+                .map(location -> new ResponseEntity<>(location, HttpStatus.OK))
+                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+
     @GetMapping
-    public ResponseEntity<?> getLocations(@RequestParam(name = "name", required = false) String name) {
-        if (name != null) {
-            return service.getLocation(name)
-                    .map(l -> new ResponseEntity<>(l, HttpStatus.OK))
-                    .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    public ResponseEntity<List<Location>> getAllLocations() {
+        List<Location> locations = service.getAllLocations();
+        if (locations.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(service.getAllLocations());
+        return new ResponseEntity<>(locations, HttpStatus.OK);
     }
 
     @PostMapping

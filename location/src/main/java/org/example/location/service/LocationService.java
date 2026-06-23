@@ -24,7 +24,6 @@ public class LocationService {
         try {
             Location geoData = repository.findById(id)
                     .orElseThrow();
-
             RestTemplate restTemplate = configuration.getRestTemplate();
             String url = String.format("http://localhost:8083/weather?lat=%s&lon=%s",
                     geoData.getLatitude(), geoData.getLongitude());
@@ -72,7 +71,6 @@ public class LocationService {
             return Optional.empty();
         }
     }
-
     public void removeByName(String name) {
         repository.removeByName(name);
     }
