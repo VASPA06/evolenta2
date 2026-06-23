@@ -7,57 +7,58 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
 
-@RestController()
+@RestController
 @RequestMapping("/location")
 public class LocationController {
+
     @Autowired
     private LocationService service;
+
     @GetMapping("/{id}/weather")
     public ResponseEntity<Weather> redirectWeatherRequestById(@PathVariable int id) {
-        try {
-            Weather weather = service.redirectWeatherRequest(id);
-            return new ResponseEntity<>(weather,HttpStatus.OK);
-        } catch (NoSuchElementException e) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
+        return service.redirectWeatherRequest(id)
+                .map(weather -> new ResponseEntity<>(weather, HttpStatus.OK))
+                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
+
     @GetMapping("/weather")
     public ResponseEntity<Weather> redirectWeatherRequestByName(@RequestParam(name = "name") String name) {
-        try {
-            Weather weather = service.redirectWeatherRequest(name);
-            return new ResponseEntity<>(weather,HttpStatus.OK);
-        } catch (NoSuchElementException e) {
+        return service.redirectWeatherRequest(name)
+                .map(weather -> new ResponseEntity<>(weather, HttpStatus.OK))
+                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+
+    @GetMapping(params = "name")
+    public ResponseEntity<Location> getLocationByName(@RequestParam(name = "name") String name) {
+        return service.getLocation(name)
+                .map(location -> new ResponseEntity<>(location, HttpStatus.OK))
+                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Location>> getAllLocations() {
+        List<Location> locations = service.getAllLocations();
+        if (locations.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
+        return new ResponseEntity<>(locations, HttpStatus.OK);
     }
-    @GetMapping
-    public ResponseEntity<?> getLocations(@RequestParam(name = "name", required = false) String name) {
-        if (name != null) {
-            return service.getLocation(name)
-                    .map(l -> new ResponseEntity<>(l, HttpStatus.OK))
-                    .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
-        }
-        return ResponseEntity.ok(service.getAllLocations());
-    }
+
     @PostMapping
     public Location save(@RequestBody Location geoData) {
         return service.save(geoData);
     }
 
-    @PutMapping()
+    @PutMapping
     public ResponseEntity<Location> updateLocation(@RequestParam(name = "name") String name, @RequestBody Location location) {
-        try {
-            return  new ResponseEntity<>(service.updateLocationByName(name, location), HttpStatus.OK);
-        } catch (NoSuchElementException e) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
+        return service.updateLocationByName(name, location)
+                .map(updatedLocation -> new ResponseEntity<>(updatedLocation, HttpStatus.OK))
+                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
-    @DeleteMapping()
+
+    @DeleteMapping
     public void removeByName(@RequestParam(name = "name") String name) {
         service.removeByName(name);
     }
