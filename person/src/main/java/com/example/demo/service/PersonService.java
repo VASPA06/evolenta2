@@ -5,6 +5,7 @@ import com.example.demo.entity.Person;
 import com.example.demo.model.Weather;
 import com.example.demo.repository.PersonRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,9 @@ public class PersonService {
     private PersonRepository repository;
     @Autowired
     private PersonConfiguration configuration;
+    @Value("${location.url}")
+    String locationUrl;
+    private final String url = "http://location-service/weather?location=";
     public Optional<Person> findById(int id) {
         return  repository.findById(id);
     }
@@ -28,7 +32,7 @@ public class PersonService {
         if (repository.existsById(id)) {
             String location = repository.findById(id).get().getLocation();
             var restTemplate = configuration.getRestTemplate();
-            Weather weather = restTemplate.getForObject("http://localhost:8083/location/weather?name=" + location, Weather.class);
+            Weather weather = restTemplate.getForObject(url + location, Weather.class);
             return Optional.ofNullable(weather);
         }
         return Optional.empty();

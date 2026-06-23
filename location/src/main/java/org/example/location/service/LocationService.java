@@ -5,7 +5,9 @@ import org.example.location.entity.Location;
 import org.example.location.model.Weather;
 import org.example.location.repository.LocationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
@@ -19,7 +21,8 @@ public class LocationService {
 
     @Autowired
     private AppConfiguration configuration;
-
+    @Value("${weather.url}")
+    String weatherUrl;
     public Optional<Weather> redirectWeatherRequest(int id) {
         try {
             Location geoData = repository.findById(id)
@@ -57,10 +60,6 @@ public class LocationService {
         return repository.findAll();
     }
 
-    public Location save(Location geoData) {
-        return repository.save(geoData);
-    }
-
     public Optional<Location> updateLocationByName(String name, Location setLocation) {
         try {
             Location location = repository.findByName(name).orElseThrow();
@@ -73,5 +72,18 @@ public class LocationService {
     }
     public void removeByName(String name) {
         repository.removeByName(name);
+    }
+    public Optional<Location> getWeather(String location) {
+        return repository.findByName(location);
+    }
+
+    public Location save(Location location) {
+        return repository.save(location);
+    }
+    public Weather redirectRequestWeather(@RequestParam String location) {
+        Location geodata = repository.findByName(location).get();
+        RestTemplate restTemplate = configuration.getRestTemplate();
+        String url = String.format("http://%s/?lat=%s&lon=%s", weatherUrl, geodata.getLatitude(), geodata.getLongitude());
+        return restTemplate.getForObject(url, Weather.class);
     }
 }
